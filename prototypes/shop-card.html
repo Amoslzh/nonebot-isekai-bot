@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>异界商店卡片原型</title>
+  <style>
+    @font-face {
+      font-family: "ShopNoto";
+      src: url("../assets/fonts/NotoSansSC-Signin-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "ShopNoto";
+      src: url("../assets/fonts/NotoSansSC-Signin-Bold.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --text-primary: #fff8ef;
+      --text-secondary: rgba(232, 228, 246, 0.9);
+      --text-muted: rgba(214, 210, 236, 0.68);
+      --accent-gold: #ffd484;
+      --accent-cyan: #9ee3ff;
+      --glass-bg: linear-gradient(
+        135deg,
+        rgba(30, 27, 50, 0.64) 0%,
+        rgba(20, 24, 42, 0.54) 100%
+      );
+      --glass-border: rgba(255, 224, 184, 0.22);
+      --glass-shadow:
+        0 14px 34px rgba(12, 8, 24, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      font-family: "ShopNoto", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--text-primary);
+      background: #1a1628;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+    }
+
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(14, 10, 24, 0) 0%, rgba(14, 10, 24, 0) 22%, rgba(14, 10, 24, 0.16) 100%),
+        linear-gradient(180deg, rgba(14, 10, 24, 0.1) 0%, rgba(14, 10, 24, 0) 25%, rgba(14, 10, 24, 0.18) 100%);
+      pointer-events: none;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+    }
+
+    /* 右侧商品区：left 258px 起，宽 678px（占整图 70.6%），左侧完整留给猫耳老板 */
+    .shop-zone {
+      position: absolute;
+      left: 258px;
+      top: 20px;
+      width: 678px;
+      height: 500px;
+    }
+
+    .shop-header {
+      height: 54px;
+      border-radius: 18px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .paw-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-gold);
+      background: rgba(255, 212, 132, 0.14);
+      border: 1px solid rgba(255, 212, 132, 0.3);
+    }
+
+    .shop-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .total-pill {
+      font-size: 11px;
+      color: #ffe0ae;
+      background: rgba(255, 212, 132, 0.12);
+      border: 1px solid rgba(255, 212, 132, 0.26);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-left: 2px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .gold-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 212, 132, 0.12);
+      border: 1px solid rgba(255, 212, 132, 0.3);
+      font-size: 12px;
+      color: rgba(255, 230, 190, 0.88);
+    }
+
+    .gold-pill strong {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-card {
+      height: 76px;
+      border-radius: 16px;
+      padding: 7px 18px;
+      margin-bottom: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .item-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: linear-gradient(180deg, rgba(255, 212, 132, 0.85), rgba(158, 227, 255, 0.65));
+    }
+
+    .item-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-top {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .item-index {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-gold);
+      background: rgba(255, 212, 132, 0.13);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .tag {
+      font-size: 11px;
+      border-radius: 6px;
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .tag-partition {
+      color: #cdeeff;
+      background: rgba(134, 220, 255, 0.11);
+      border: 1px solid rgba(134, 220, 255, 0.24);
+    }
+
+    .tag-limit {
+      color: #ffd9a6;
+      background: rgba(255, 196, 120, 0.12);
+      border: 1px solid rgba(255, 196, 120, 0.26);
+    }
+
+    .item-price {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .item-price strong {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .item-price span {
+      font-size: 12px;
+      color: rgba(255, 220, 160, 0.78);
+    }
+
+    .item-desc {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .shop-footer {
+      margin-top: 8px;
+      height: 22px;
+      padding: 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: rgba(248, 238, 255, 0.88);
+      text-shadow: 0 1px 6px rgba(10, 6, 20, 0.7);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <img class="bg" src="../assets/modules/shop/images/shop-bg-1.jpg" alt="" />
+    <div class="vignette"></div>
+
+    <main class="shop-zone">
+      <!-- 商店顶部栏 -->
+      <header class="glass shop-header">
+        <div class="header-left">
+          <div class="paw-badge">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <ellipse cx="6.2" cy="9.5" rx="2" ry="2.8" transform="rotate(-20 6.2 9.5)" />
+              <ellipse cx="10.2" cy="6.6" rx="2.1" ry="2.9" transform="rotate(-6 10.2 6.6)" />
+              <ellipse cx="14.4" cy="6.9" rx="2.1" ry="2.9" transform="rotate(8 14.4 6.9)" />
+              <ellipse cx="18.2" cy="10" rx="2" ry="2.8" transform="rotate(22 18.2 10)" />
+              <path d="M12.2 11.2C15.6 11.2 19 14.4 18.7 17.2C18.5 19 17.1 19.8 15.5 19.4C14.4 19.1 13.6 19 12.2 19C10.8 19 10 19.1 8.9 19.4C7.3 19.8 5.9 19 5.7 17.2C5.4 14.4 8.8 11.2 12.2 11.2Z" />
+            </svg>
+          </div>
+          <div class="shop-title">异界商店</div>
+          <div class="total-pill" data-field="total_count">共 11 件商品</div>
+        </div>
+        <div class="header-right">
+          <div class="gold-pill" data-field="player_gold">
+            <span>我的星尘</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+              <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+            </svg>
+            <strong>12,580</strong>
+          </div>
+          <div class="page-text" data-field="page_info">第 1 / 3 页</div>
+        </div>
+      </header>
+
+      <!-- 商品列表（当前页 5 件，真实数据库商品数据） -->
+      <section class="item-list">
+        <article class="glass item-card" data-goods-id="1">
+          <div class="item-top">
+            <div class="item-meta">
+              <span class="item-index">01</span>
+              <span class="item-name">异界种子</span>
+              <span class="tag tag-partition">异界农场</span>
+            </div>
+            <div class="item-price">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+                <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+              </svg>
+              <strong>20</strong>
+              <span>星尘</span>
+            </div>
+          </div>
+          <div class="item-desc">异界农场专用种子，成熟后随机变为一种作物。</div>
+        </article>
+
+        <article class="glass item-card" data-goods-id="2">
+          <div class="item-top">
+            <div class="item-meta">
+              <span class="item-index">02</span>
+              <span class="item-name">异界萝卜</span>
+              <span class="tag tag-partition">异界农场</span>
+              <span class="tag tag-limit">每日限购 5</span>
+            </div>
+            <div class="item-price">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+                <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+              </svg>
+              <strong>200</strong>
+              <span>星尘</span>
+            </div>
+          </div>
+          <div class="item-desc">异界农场作物，可用于订单；使用后为出场宠物回复最大生命 25%，至少 100 点；非讨伐怪物战斗中，宠物阵亡也可用于复活。</div>
+        </article>
+
+        <article class="glass item-card" data-goods-id="3">
+          <div class="item-top">
+            <div class="item-meta">
+              <span class="item-index">03</span>
+              <span class="item-name">月光番茄</span>
+              <span class="tag tag-partition">异界农场</span>
+              <span class="tag tag-limit">每日限购 2</span>
+            </div>
+            <div class="item-price">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+                <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+              </svg>
+              <strong>600</strong>
+              <span>星尘</span>
+            </div>
+          </div>
+          <div class="item-desc">异界农场作物，可用于订单；使用后为出场宠物回复最大生命 50%，至少 250 点；非讨伐怪物战斗中，宠物阵亡也可用于复活。</div>
+        </article>
+
+        <article class="glass item-card" data-goods-id="4">
+          <div class="item-top">
+            <div class="item-meta">
+              <span class="item-index">04</span>
+              <span class="item-name">星辉南瓜</span>
+              <span class="tag tag-partition">异界农场</span>
+              <span class="tag tag-limit">每日限购 1</span>
+            </div>
+            <div class="item-price">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+                <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+              </svg>
+              <strong>1,000</strong>
+              <span>星尘</span>
+            </div>
+          </div>
+          <div class="item-desc">异界农场作物，可用于订单；使用后为出场宠物回复全部生命，至少 500 点；讨伐怪物战斗期间，宠物阵亡只能使用星辉南瓜复活；非战斗中其他回复道具也可复活。</div>
+        </article>
+
+        <article class="glass item-card" data-goods-id="121">
+          <div class="item-top">
+            <div class="item-meta">
+              <span class="item-index">05</span>
+              <span class="item-name">召唤阵</span>
+              <span class="tag tag-partition">异世界</span>
+              <span class="tag tag-limit">每日限购 5</span>
+            </div>
+            <div class="item-price">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd484" aria-hidden="true">
+                <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+              </svg>
+              <strong>80</strong>
+              <span>星尘</span>
+            </div>
+          </div>
+          <div class="item-desc">使用后随机召唤 C 级或 B 级宠物。当前有出场宠物时无法使用。</div>
+        </article>
+      </section>
+
+      <footer class="shop-footer" data-field="footer_tip">
+        <span>发送「购买道具 名称或ID 数量」购买</span>
+        <span>发送「商店 2」翻页查看下一页</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

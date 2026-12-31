@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>异世界签到卡片</title>
+  <style>
+    @font-face {
+      font-family: "SigninNoto";
+      src: url("__FONT_REGULAR_SRC__") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+
+    @font-face {
+      font-family: "SigninNoto";
+      src: url("__FONT_BOLD_SRC__") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --text-primary: #f4f8ff;
+      --text-secondary: rgba(206, 222, 242, 0.82);
+      --text-muted: rgba(178, 200, 226, 0.68);
+      --accent-cyan: #86dcff;
+      --accent-gold: #ffd484;
+      --accent-green: #8ef2c6;
+      --glass-bg: linear-gradient(
+        135deg,
+        rgba(18, 32, 54, 0.56) 0%,
+        rgba(12, 23, 40, 0.42) 100%
+      );
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --glass-shadow:
+        0 18px 44px rgba(3, 9, 20, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+      font-family: "SigninNoto", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      color: var(--text-primary);
+      background: #0b1626;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      position: relative;
+      width: 960px;
+      height: 540px;
+      overflow: hidden;
+    }
+
+    .bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5, 12, 24, 0.32) 0%, rgba(5, 12, 24, 0) 34%, rgba(4, 10, 22, 0.28) 100%);
+      pointer-events: none;
+    }
+
+    .glass {
+      position: absolute;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      overflow: hidden;
+    }
+
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        120% 90% at 0% 0%,
+        rgba(134, 220, 255, 0.12) 0%,
+        rgba(134, 220, 255, 0) 60%
+      );
+      pointer-events: none;
+    }
+
+    .profile-card {
+      left: 36px;
+      top: 30px;
+      width: 552px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      padding: 24px 28px;
+      gap: 24px;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      padding: 3px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(134, 220, 255, 0.95), rgba(255, 212, 132, 0.9));
+      box-shadow: 0 0 28px rgba(134, 220, 255, 0.28);
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: linear-gradient(145deg, #2d4f78 0%, #162840 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid rgba(14, 26, 44, 0.9);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+    }
+
+    .nickname {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 1px;
+      color: var(--text-primary);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .profile-meta {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .profile-meta .sep {
+      color: rgba(134, 220, 255, 0.55);
+    }
+
+    .stat-card {
+      left: 604px;
+      width: 320px;
+      height: 78px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+    }
+
+    .stat-stardust {
+      top: 30px;
+    }
+
+    .stat-power {
+      top: 120px;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .stat-icon.gold {
+      color: var(--accent-gold);
+      background: rgba(255, 212, 132, 0.1);
+      border-color: rgba(255, 212, 132, 0.26);
+    }
+
+    .stat-icon.cyan {
+      color: var(--accent-cyan);
+      background: rgba(134, 220, 255, 0.1);
+      border-color: rgba(134, 220, 255, 0.26);
+    }
+
+    .stat-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+      line-height: 1.2;
+    }
+
+    .stat-value {
+      margin-top: 4px;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value.gold {
+      color: #ffe0a3;
+    }
+
+    .stat-value.cyan {
+      color: #dff5ff;
+    }
+
+    .signin-banner {
+      left: 36px;
+      bottom: 28px;
+      width: 888px;
+      height: 164px;
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      background: linear-gradient(
+        115deg,
+        rgba(14, 27, 46, 0.62) 0%,
+        rgba(16, 30, 50, 0.46) 60%,
+        rgba(22, 38, 58, 0.4) 100%
+      );
+    }
+
+    .signin-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-green);
+      background: rgba(142, 242, 198, 0.12);
+      border: 1px solid rgba(142, 242, 198, 0.32);
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+    }
+
+    .signin-date {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .signin-title {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .signin-title .reward {
+      color: var(--accent-gold);
+    }
+
+    .signin-desc {
+      margin-top: 8px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .divider {
+      width: 1px;
+      align-self: stretch;
+      margin: 4px 0;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.2) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      flex-shrink: 0;
+    }
+
+    .signin-stats {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      flex-shrink: 0;
+    }
+
+    .days-block {
+      text-align: left;
+      min-width: 92px;
+    }
+
+    .mini-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    .days-value {
+      margin-top: 6px;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      color: var(--accent-gold);
+    }
+
+    .days-value strong {
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .days-value span {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .week-block {
+      width: 154px;
+    }
+
+    .week-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .week-dots {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .day-dot {
+      flex: 1;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .day-dot.done {
+      background: rgba(134, 220, 255, 0.18);
+      border-color: rgba(134, 220, 255, 0.42);
+      color: #d8f3ff;
+    }
+
+    .day-dot.today {
+      background: rgba(255, 212, 132, 0.24);
+      border-color: rgba(255, 212, 132, 0.65);
+      color: #ffe6b5;
+      box-shadow: 0 0 12px rgba(255, 212, 132, 0.28);
+    }
+
+    .week-hint {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <img class="bg" src="__BG_SRC__" alt="" />
+    <div class="vignette"></div>
+
+    <section class="glass profile-card">
+      <div class="avatar-ring">
+        <div class="avatar" data-field="avatar">__AVATAR_CONTENT__</div>
+      </div>
+      <div class="profile-info">
+        <div class="eyebrow">DAILY SIGN-IN</div>
+        <div class="nickname" data-field="nickname">__NICKNAME__</div>
+        <div class="profile-meta">
+          <span data-field="season">__SEASON__</span>
+          <span class="sep">·</span>
+          <span data-field="title">异界冒险者</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass stat-card stat-stardust">
+      <div class="stat-icon gold">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2.6L14.75 8.35L21.05 9.25L16.52 13.68L17.6 19.95L12 16.98L6.4 19.95L7.48 13.68L2.95 9.25L9.25 8.35L12 2.6Z" />
+        </svg>
+      </div>
+      <div class="stat-text">
+        <div class="stat-label">星尘</div>
+        <div class="stat-value gold" data-field="stardust">__STARDUST__</div>
+      </div>
+    </section>
+
+    <section class="glass stat-card stat-power">
+      <div class="stat-icon cyan">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+          <line x1="13" y1="19" x2="19" y2="13" />
+          <line x1="16" y1="16" x2="20" y2="20" />
+          <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+          <line x1="5" y1="14" x2="9" y2="18" />
+          <line x1="7" y1="17" x2="4" y2="20" />
+        </svg>
+      </div>
+      <div class="stat-text">
+        <div class="stat-label">战斗力</div>
+        <div class="stat-value cyan" data-field="power">__POWER__</div>
+      </div>
+    </section>
+
+    <section class="glass signin-banner">
+      <div class="signin-main">
+        <div class="status-row">
+          <span class="status-pill" data-field="signin_status">__SIGNIN_STATUS__</span>
+          <span class="signin-date" data-field="date">__DATE__</span>
+        </div>
+        <div class="signin-title" data-field="signin_title">__SIGNIN_TITLE_HTML__</div>
+        <div class="signin-desc" data-field="signin_message">__SIGNIN_MESSAGE__</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="signin-stats">
+        <div class="days-block">
+          <div class="mini-label">累计签到</div>
+          <div class="days-value">
+            <strong data-field="total_days">__TOTAL_DAYS__</strong>
+            <span>天</span>
+          </div>
+        </div>
+        <div class="week-block" data-field="week_progress">
+          <div class="week-label">
+            <span>本周打卡</span>
+            <span data-field="week_count">__WEEK_COUNT__</span>
+          </div>
+          <div class="week-dots">__WEEK_DOTS_HTML__</div>
+          <div class="week-hint">每日签到点亮一格</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
