@@ -19,10 +19,13 @@ from isekai.character import (
     stat_definition,
 )
 from isekai.db import get_pool
-from isekai.economy import TZ_SHANGHAI, ensure_account_tx
+from isekai.economy import TZ_SHANGHAI, ShopError, ensure_account_tx
+from isekai.item_effects import register_item_effect
 
 if TYPE_CHECKING:
     import asyncpg
+
+    from isekai.item_effects import UseContext
 
 SEASON_MAX_LEVEL = 100
 SEASON_DAILY_BASE_XP_LIMIT = 90
@@ -46,9 +49,19 @@ ENDED_SEASON_STATUS = "ended"
 
 EXPEDITION_MARK_GOODS_UUID = "season-expedition-mark"
 EXPEDITION_MARK_GOODS_NAME = "远征印记"
+EXPEDITION_MARK_USE_HINT = (
+    "远征印记用于赛季商店。\n"
+    "发送 赛季商店 查看兑换；发送 赛季兑换 [序号/道具名] ?[数量] 兑换，"
+    "也可用 远征兑换 或 遗产兑换。"
+)
 SEASON_RESET_REWARD_SOURCE = "SEASON_RESET_EXPEDITION_MARK"
 RIFT_DUST_GOODS_UUID = "season-rift-dust"
 RIFT_DUST_GOODS_NAME = "断界辉尘"
+RIFT_DUST_USE_HINT = (
+    "断界辉尘用于赛季神器。\n"
+    "发送 赛季神器 查看；发送 强化神器 升级；"
+    "发送 洗练神器词条[序号] 洗练指定词条。"
+)
 SEASON_ARTIFACT_ENHANCE_SOURCE = "SEASON_ARTIFACT_ENHANCE"
 SEASON_ARTIFACT_REROLL_SOURCE = "SEASON_ARTIFACT_REROLL"
 SEASON_ARTIFACT_SWITCH_SOURCE = "SEASON_ARTIFACT_SWITCH"
@@ -496,16 +509,6 @@ _TASK_CATALOG: tuple[TaskDefinition, ...] = (
         "发送 聆听回响 或 十连回响 完成一次裂痕回响",
     ),
     TaskDefinition(
-        "stock.star_domain.observe",
-        "观测一次星域",
-        "发送 观星域 [关键词] 完成一次星域观测",
-    ),
-    TaskDefinition(
-        "stock.contract.buy",
-        "缔结一次星契",
-        "发送 缔约 [契印] [星尘数] 完成一次缔约或记录星愿",
-    ),
-    TaskDefinition(
         "isekai.rift.defeat.green_water_spirit",
         "击败绿水灵",
         "参与异界裂痕并击败一次绿水灵",
@@ -768,6 +771,19 @@ def add_artifact_breakthrough_levels(current: int, additional: int) -> tuple[int
     if total > MAX_INT64:
         return 0, False
     return total, True
+
+
+async def _reject_passive_item_use(_ctx: UseContext) -> str:
+    raise ShopError("该道具是被动道具，无法主动使用")
+
+
+def register_season_item_effects() -> None:
+    register_item_effect(EXPEDITION_MARK_GOODS_UUID, use_hint=EXPEDITION_MARK_USE_HINT)(
+        _reject_passive_item_use
+    )
+    register_item_effect(RIFT_DUST_GOODS_UUID, use_hint=RIFT_DUST_USE_HINT)(
+        _reject_passive_item_use
+    )
 
 
 def task_catalog() -> tuple[TaskDefinition, ...]:

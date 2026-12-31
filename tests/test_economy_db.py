@@ -128,6 +128,48 @@ async def test_buy_item_persists_gold_bag_ledger_and_daily_limit(
     assert account.spent_gold == 1040
 
 
+async def test_use_passive_goods_returns_hint_before_reject(
+    db_pool: asyncpg.Pool,
+) -> None:
+    from isekai import season
+
+    season.register_season_item_effects()
+    await economy.get_account(TEST_QQ, TEST_GROUP_ID)
+    async with db_pool.acquire() as conn:
+        await conn.execute(
+            "INSERT INTO user_items (group_id, qq_id, goods_id, quantity) "
+            "SELECT $1, $2, id, 2 FROM goods WHERE uuid = ANY($3::text[])",
+            TEST_GROUP_ID,
+            TEST_QQ,
+            [season.EXPEDITION_MARK_GOODS_UUID, season.RIFT_DUST_GOODS_UUID],
+        )
+
+    mark = await item_effects.use_item(
+        TEST_QQ, TEST_GROUP_ID, season.EXPEDITION_MARK_GOODS_UUID, 1
+    )
+    assert mark.message == season.EXPEDITION_MARK_USE_HINT
+    dust = await item_effects.use_item(
+        TEST_QQ, TEST_GROUP_ID, season.RIFT_DUST_GOODS_UUID, 1
+    )
+    assert dust.message == season.RIFT_DUST_USE_HINT
+
+    with pytest.raises(economy.ShopError, match="被动道具"):
+        await item_effects.use_item(
+            TEST_QQ,
+            TEST_GROUP_ID,
+            season.EXPEDITION_MARK_GOODS_UUID,
+            1,
+            "赛季商店",
+        )
+
+    inv = await economy.list_inventory(TEST_QQ, TEST_GROUP_ID)
+    assert (
+        next(i.quantity for i in inv if i.uuid == season.EXPEDITION_MARK_GOODS_UUID)
+        == 2
+    )
+    assert next(i.quantity for i in inv if i.uuid == season.RIFT_DUST_GOODS_UUID) == 2
+
+
 async def test_use_item_unregistered_passive_and_rollback(
     db_pool: asyncpg.Pool,
 ) -> None:

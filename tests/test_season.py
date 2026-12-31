@@ -137,9 +137,26 @@ def test_breakthrough_reward_helpers() -> None:
     )
 
 
+def test_season_passive_goods_hints_registered() -> None:
+    from isekai import item_effects
+
+    season.register_season_item_effects()
+    mark = item_effects.find_item_effect(season.EXPEDITION_MARK_GOODS_UUID)
+    dust = item_effects.find_item_effect(season.RIFT_DUST_GOODS_UUID)
+    assert mark is not None
+    assert dust is not None
+    assert mark.use_hint == season.EXPEDITION_MARK_USE_HINT
+    assert dust.use_hint == season.RIFT_DUST_USE_HINT
+    assert "赛季商店" in mark.use_hint
+    assert "赛季神器" in dust.use_hint
+
+
 def test_daily_task_catalog_selection_and_rewards() -> None:
     catalog = season.task_catalog()
-    assert len(catalog) == 16
+    assert len(catalog) == 14
+    assert all(not task.key.startswith("stock.") for task in catalog)
+    assert season.find_task_definition("stock.star_domain.observe") is None
+    assert season.find_task_definition("stock.contract.buy") is None
     assert season.find_task_definition(" signin.daily ") is catalog[0]
     assert season.find_task_definition("not.exists") is None
 

@@ -60,6 +60,7 @@ from isekai.season import (
     get_active_season,
     get_benefits,
     get_progress,
+    register_season_item_effects,
     registered_benefit_tiers,
 )
 from isekai.season_shop import (
@@ -94,6 +95,8 @@ __plugin_meta__ = PluginMetadata(
         "    赛季兑换 [序号/道具名] ?[数量]"
     ),
 )
+
+register_season_item_effects()
 
 season_matcher = on_command("赛季")
 my_season_matcher = on_command("我的赛季")

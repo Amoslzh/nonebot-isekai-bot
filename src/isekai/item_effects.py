@@ -193,12 +193,9 @@ async def _consume_bag_item_tx(
     )
 
 
-def _check_use_spec(spec: ItemEffectSpec, quantity: int, text: str) -> str | None:
-    if spec.use_hint and not text.strip():
-        return spec.use_hint
+def _check_use_spec(spec: ItemEffectSpec, quantity: int) -> None:
     if quantity > spec.max_quantity or (quantity > 1 and not spec.supports_batch):
         raise ShopError("这个道具单次使用数量超过限制了...")
-    return None
 
 
 async def use_item(
@@ -218,10 +215,14 @@ async def use_item(
             raise ItemNotFoundError
         if not goods.active:
             raise ShopError("该道具已停用")
-        if goods.is_passive:
-            raise ShopError("该道具是被动道具，无法主动使用")
 
         spec = find_item_effect(goods.uuid)
+        if spec is not None and spec.use_hint and not text.strip():
+            return UseResult(
+                goods_name=goods.name, quantity=quantity, message=spec.use_hint
+            )
+        if goods.is_passive:
+            raise ShopError("该道具是被动道具，无法主动使用")
         if spec is None:
             return UseResult(
                 goods_name=goods.name,
@@ -232,11 +233,7 @@ async def use_item(
                 ),
             )
 
-        early_message = _check_use_spec(spec, quantity, text)
-        if early_message is not None:
-            return UseResult(
-                goods_name=goods.name, quantity=quantity, message=early_message
-            )
+        _check_use_spec(spec, quantity)
         if goods.daily_use_limit > 0:
             await _reserve_daily_use_tx(
                 conn=conn,
